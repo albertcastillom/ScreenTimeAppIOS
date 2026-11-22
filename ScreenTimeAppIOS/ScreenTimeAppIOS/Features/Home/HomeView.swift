@@ -182,6 +182,23 @@ struct HomeView: View {
                 Spacer()
             }
 
+            if let goal = request.goal {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Goal")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Constants.textOnYellowColor)
+
+                    Text(goal)
+                        .font(.body)
+                        .foregroundStyle(Constants.textOnYellowColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Constants.cardButtonBackgroundColor.opacity(0.35))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
             HStack(spacing: 12) {
                 Button {
                     Task {

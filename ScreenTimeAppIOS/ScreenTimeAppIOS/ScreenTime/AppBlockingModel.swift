@@ -81,7 +81,7 @@ final class AppBlockingModel {
     }
 
     @discardableResult
-    func startLocalFocusSession(durationMinutes: Int) async -> Bool {
+    func startLocalFocusSession(durationMinutes: Int, goal: String?) async -> Bool {
         errorMessage = nil
 
         guard startFocusSession(durationMinutes: durationMinutes, source: .local) else {
@@ -97,7 +97,8 @@ final class AppBlockingModel {
 
         do {
             let session = try await service.startLocalFocusSession(
-                durationMinutes: durationMinutes
+                durationMinutes: durationMinutes,
+                goal: goal
             )
             focusSessionID = session.id
             stateStore.saveFocusSessionID(session.id)

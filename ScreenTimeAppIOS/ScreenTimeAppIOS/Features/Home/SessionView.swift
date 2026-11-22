@@ -16,12 +16,14 @@ struct SessionView: View {
         GridItem(.flexible())
     ]
     private let durations = [15, 25, 30, 45, 60, 90]
+    private let maximumGoalLength = 500
     
     //state vars
     @Environment(AppBlockingModel.self) private var appBlockingModel
     @State private var focusSessionViewModel = FocusRequestsViewModel()
     @State private var selectedFriend: Profile?
     @State private var selectedDurationMinutes: Int?
+    @State private var focusGoal = ""
     @State private var isUpdatingLocalSession = false
     
     var body: some View {
@@ -70,6 +72,8 @@ struct SessionView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                         .padding(.horizontal)
+
+                        goalCard
                         
                         //friends to notify card
                         VStack(alignment: .leading, spacing: 12) {
@@ -142,7 +146,8 @@ struct SessionView: View {
                                 }
                                 await focusSessionViewModel.sendFocusSessionRequest(
                                     to: selectedFriend,
-                                    durationMinutes: selectedDurationMinutes
+                                    durationMinutes: selectedDurationMinutes,
+                                    goal: focusGoal
                                 )
                             }
                         } label: {
@@ -200,6 +205,13 @@ struct SessionView: View {
                 Text("\(request.durationMinutes) min • \(request.status.rawValue.capitalized)")
                     .font(.subheadline)
                     .foregroundStyle(Constants.textOnYellowColor)
+
+                if let goal = request.goal {
+                    Text(goal)
+                        .font(.subheadline)
+                        .foregroundStyle(Constants.textOnYellowColor)
+                        .lineLimit(3)
+                }
             }
 
             Spacer()
@@ -241,6 +253,46 @@ struct SessionView: View {
         }
     }
 
+    private var goalCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Goal or note")
+                .font(.title2)
+                .fontWeight(.bold)
+                .foregroundStyle(Constants.textOnYellowColor)
+
+            Text("Optional. Your friend can see this while deciding whether to accept.")
+                .font(.subheadline)
+                .foregroundStyle(Constants.textOnYellowColor)
+
+            TextField(
+                "What do you want to accomplish?",
+                text: $focusGoal,
+                axis: .vertical
+            )
+            .lineLimit(3...6)
+            .padding(12)
+            .background(Constants.inputBackgroundColor)
+            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .onChange(of: focusGoal) { _, newValue in
+                if newValue.count > maximumGoalLength {
+                    focusGoal = String(newValue.prefix(maximumGoalLength))
+                }
+            }
+
+            Text("\(focusGoal.count)/\(maximumGoalLength)")
+                .font(.caption)
+                .foregroundStyle(Constants.textOnYellowColor)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Constants.cardBackgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
+        .padding(.horizontal)
+    }
+
     private func friendSelectionRow(_ friend: Profile) -> some View {
         let isFriendSelected = selectedFriend?.id == friend.id
 
@@ -274,7 +326,8 @@ struct SessionView: View {
             await appBlockingModel.endFocusSessionEarly()
         } else if let selectedDurationMinutes {
             await appBlockingModel.startLocalFocusSession(
-                durationMinutes: selectedDurationMinutes
+                durationMinutes: selectedDurationMinutes,
+                goal: focusGoal
             )
         } else {
             focusSessionViewModel.errorMessage = "Choose a duration first."

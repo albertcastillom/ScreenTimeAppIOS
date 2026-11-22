@@ -86,7 +86,11 @@ final class FocusRequestsViewModel {
 
     // MARK: - Send Requests
 
-    func sendFocusSessionRequest(to friend: Profile?, durationMinutes: Int?) async {
+    func sendFocusSessionRequest(
+        to friend: Profile?,
+        durationMinutes: Int?,
+        goal: String?
+    ) async {
         guard let friend else {
             errorMessage = "Choose a friend first."
             return
@@ -100,21 +104,24 @@ final class FocusRequestsViewModel {
         await createFocusSessionRequest(
             approverID: friend.id,
             approverProfile: friend,
-            durationMinutes: durationMinutes
+            durationMinutes: durationMinutes,
+            goal: goal
         )
     }
 
     private func createFocusSessionRequest(
         approverID: UUID,
         approverProfile: Profile,
-        durationMinutes: Int
+        durationMinutes: Int,
+        goal: String?
     ) async {
         errorMessage = nil
 
         do {
             let request = try await service.createFocusRequest(
                 approverID: approverID,
-                durationMinutes: durationMinutes
+                durationMinutes: durationMinutes,
+                goal: goal
             )
             sentFocusSessions.append(request)
             sentRequestProfilesByID[approverID] = approverProfile

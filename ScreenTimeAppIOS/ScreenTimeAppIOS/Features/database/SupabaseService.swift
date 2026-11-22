@@ -70,6 +70,7 @@ nonisolated struct FocusRequest: Codable, Identifiable, Equatable {
     let requesterID: UUID
     let approverID: UUID
     let durationMinutes: Int
+    var goal: String?
     var status: FocusRequestStatus
     var createdAt: Date?
     var respondedAt: Date?
@@ -81,6 +82,7 @@ nonisolated struct FocusRequest: Codable, Identifiable, Equatable {
         case requesterID = "requester_id"
         case approverID = "approver_id"
         case durationMinutes = "duration_minutes"
+        case goal
         case status
         case createdAt = "created_at"
         case respondedAt = "responded_at"
@@ -111,6 +113,7 @@ nonisolated struct FocusSession: Codable, Identifiable, Equatable {
     let activatedAt: Date
     let scheduledEndsAt: Date
     let endedAt: Date?
+    let goal: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -121,6 +124,7 @@ nonisolated struct FocusSession: Codable, Identifiable, Equatable {
         case activatedAt = "activated_at"
         case scheduledEndsAt = "scheduled_ends_at"
         case endedAt = "ended_at"
+        case goal
     }
 }
 
@@ -335,23 +339,27 @@ struct SupabaseService {
     func getIncomingFocusRequests() async throws -> [FocusRequest] {
         let userID = try await currentUserID()
 
-        return try await client
+        let requests: [FocusRequest] = try await client
             .from("focus_requests")
             .select()
             .eq("approver_id", value: userID.uuidString)
             .execute()
             .value
+
+        return try await attachingVisibleGoals(to: requests)
     }
 
     func getOutgoingFocusRequests() async throws -> [FocusRequest] {
         let userID = try await currentUserID()
 
-        return try await client
+        let requests: [FocusRequest] = try await client
             .from("focus_requests")
             .select()
             .eq("requester_id", value: userID.uuidString)
             .execute()
             .value
+
+        return try await attachingVisibleGoals(to: requests)
     }
 
     func getAcceptedOutgoingFocusRequests() async throws -> [FocusRequest] {
@@ -420,21 +428,25 @@ struct SupabaseService {
 
     // MARK: Focus Requests - Writes
 
-    func createFocusRequest(approverID: UUID, durationMinutes: Int) async throws -> FocusRequest {
-        let payload = FocusRequestInsertPayload(
-            requesterID: try await currentUserID(),
+    func createFocusRequest(
+        approverID: UUID,
+        durationMinutes: Int,
+        goal: String?
+    ) async throws -> FocusRequest {
+        let normalizedGoal = normalizedGoal(goal)
+        let payload = CreateFocusRequestRPCPayload(
             approverID: approverID,
             durationMinutes: durationMinutes,
-            status: .pending,
+            goal: normalizedGoal
         )
 
-        return try await client
-            .from("focus_requests")
-            .insert(payload)
-            .select()
+        var request: FocusRequest = try await client
+            .rpc("create_focus_request", params: payload)
             .single()
             .execute()
             .value
+        request.goal = normalizedGoal
+        return request
     }
 
     func acceptFocusRequest(id: UUID) async throws -> FocusRequest {
@@ -471,11 +483,14 @@ struct SupabaseService {
 
     // MARK: Focus Sessions
 
-    func startLocalFocusSession(durationMinutes: Int) async throws -> FocusSession {
+    func startLocalFocusSession(durationMinutes: Int, goal: String?) async throws -> FocusSession {
         try await client
             .rpc(
                 "start_local_focus_session",
-                params: StartLocalFocusSessionRPCPayload(durationMinutes: durationMinutes)
+                params: StartLocalFocusSessionRPCPayload(
+                    durationMinutes: durationMinutes,
+                    goal: normalizedGoal(goal)
+                )
             )
             .single()
             .execute()
@@ -561,6 +576,38 @@ struct SupabaseService {
     private func currentUserID() async throws -> UUID {
         try await client.auth.session.user.id
     }
+
+    private func attachingVisibleGoals(to requests: [FocusRequest]) async throws -> [FocusRequest] {
+        guard !requests.isEmpty else {
+            return requests
+        }
+
+        let requestIDs = requests.map { $0.id.uuidString }
+        let goalRecords: [FocusRequestGoalRecord] = try await client
+            .from("focus_request_goals")
+            .select()
+            .in("focus_request_id", values: requestIDs)
+            .execute()
+            .value
+        let goalsByRequestID = Dictionary(
+            uniqueKeysWithValues: goalRecords.map { ($0.focusRequestID, $0.goal) }
+        )
+
+        return requests.map { request in
+            var request = request
+            request.goal = goalsByRequestID[request.id]
+            return request
+        }
+    }
+
+    private func normalizedGoal(_ goal: String?) -> String? {
+        guard let goal else {
+            return nil
+        }
+
+        let trimmedGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedGoal.isEmpty ? nil : trimmedGoal
+    }
 }
 
 // MARK: - Request Payloads
@@ -593,17 +640,15 @@ nonisolated private struct FriendshipStatusUpdatePayload: Encodable {
     }
 }
 
-nonisolated private struct FocusRequestInsertPayload: Encodable {
-    let requesterID: UUID
+nonisolated private struct CreateFocusRequestRPCPayload: Encodable {
     let approverID: UUID
     let durationMinutes: Int
-    let status: FocusRequestStatus
+    let goal: String?
 
     enum CodingKeys: String, CodingKey {
-        case requesterID = "requester_id"
-        case approverID = "approver_id"
-        case durationMinutes = "duration_minutes"
-        case status
+        case approverID = "p_approver_id"
+        case durationMinutes = "p_duration_minutes"
+        case goal = "p_goal"
     }
 }
 
@@ -617,9 +662,11 @@ nonisolated private struct FocusRequestRPCPayload: Encodable {
 
 nonisolated private struct StartLocalFocusSessionRPCPayload: Encodable {
     let durationMinutes: Int
+    let goal: String?
 
     enum CodingKeys: String, CodingKey {
         case durationMinutes = "duration_minutes"
+        case goal
     }
 }
 
@@ -672,12 +719,23 @@ nonisolated private struct FocusRequestRealtimeRecord: Decodable {
             requesterID: requesterID,
             approverID: approverID,
             durationMinutes: durationMinutes,
+            goal: nil,
             status: status,
             createdAt: nil,
             respondedAt: nil,
             activatedAt: nil,
             endsAt: nil
         )
+    }
+}
+
+nonisolated private struct FocusRequestGoalRecord: Decodable {
+    let focusRequestID: UUID
+    let goal: String
+
+    enum CodingKeys: String, CodingKey {
+        case focusRequestID = "focus_request_id"
+        case goal
     }
 }
 
