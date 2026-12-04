@@ -9,6 +9,7 @@ import SwiftUI
 
 @main
 struct ScreenTimeAppIOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var authManager = AuthManager(service: SupabaseAuthService())
     @State private var inviteRouter = InviteRouter()
 

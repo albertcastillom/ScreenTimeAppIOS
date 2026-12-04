@@ -520,6 +520,38 @@ struct SupabaseService {
             .value
     }
 
+    // MARK: Push Notifications
+
+    func registerPushToken(
+        _ deviceToken: String,
+        environment: String,
+        bundleID: String
+    ) async throws {
+        let payload = PushTokenUpsertPayload(
+            deviceToken: deviceToken,
+            userID: try await currentUserID(),
+            environment: environment,
+            bundleID: bundleID,
+            updatedAt: Date()
+        )
+
+        try await client
+            .from("push_tokens")
+            .upsert(payload, onConflict: "device_token")
+            .execute()
+    }
+
+    func deletePushToken(_ deviceToken: String) async throws {
+        let userID = try await currentUserID()
+
+        try await client
+            .from("push_tokens")
+            .delete()
+            .eq("device_token", value: deviceToken)
+            .eq("user_id", value: userID.uuidString)
+            .execute()
+    }
+
     // MARK: Focus Requests - realtime
 
     func acceptedFocusRequestUpdates() async throws -> AsyncThrowingStream<FocusRequest, Error> {
@@ -693,6 +725,24 @@ nonisolated private struct GlobalLeaderboardRPCPayload: Encodable {
     enum CodingKeys: String, CodingKey {
         case period = "p_period"
         case limit = "p_limit"
+    }
+}
+
+nonisolated private struct PushTokenUpsertPayload: Encodable {
+    let deviceToken: String
+    let userID: UUID
+    let platform = "ios"
+    let environment: String
+    let bundleID: String
+    let updatedAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case deviceToken = "device_token"
+        case userID = "user_id"
+        case platform
+        case environment
+        case bundleID = "bundle_id"
+        case updatedAt = "updated_at"
     }
 }
 

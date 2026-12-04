@@ -44,6 +44,9 @@ struct AppRootView: View {
                     .onAppear {
                         screenTimeManager.checkAuthorization()
                     }
+                    .task {
+                        await PushNotificationManager.shared.registerForPushNotifications()
+                    }
                     
                 case .failed(let message):
                     startupErrorView(message)

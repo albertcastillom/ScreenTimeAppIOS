@@ -107,6 +107,8 @@ final class AuthManager{
     }
 
     func signOut() async {
+        await PushNotificationManager.shared.unregisterCurrentDevice()
+
         do {
             try await service.signOut()
             self.authState = .notAuthenticated
