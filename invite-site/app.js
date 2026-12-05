@@ -28,6 +28,7 @@ function configureInvitePage() {
   const invalidInvite = document.querySelector("#invalid-invite");
   const openAppLink = document.querySelector("#open-app-link");
   const installAppLink = document.querySelector("#install-app-link");
+  const postInstallNote = document.querySelector("#post-install-note");
   const installNote = document.querySelector("#install-note");
 
   if (!inviteID) {
@@ -43,6 +44,7 @@ function configureInvitePage() {
     installNote.hidden = false;
   } else {
     installAppLink.href = INSTALL_URL;
+    postInstallNote.hidden = false;
   }
 }
 
