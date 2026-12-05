@@ -1,5 +1,5 @@
 // Replace this when the app has a public App Store or TestFlight URL.
-const INSTALL_URL = "https://testflight.apple.com/join/REPLACE_ME";
+const INSTALL_URL = "https://testflight.apple.com/join/U61Fh9u5";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
