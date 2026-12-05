@@ -1,5 +1,5 @@
 //
-//  Constants.swift
+//  AppTheme.swift
 //  ScreenTimeAppIOS
 //
 //  Created by Albert Castillo on 7/16/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct Constants {
+enum AppTheme {
     // MARK: - Brand Colors
 
     static let accentColor = Color("AccentColor")
@@ -21,7 +21,7 @@ struct Constants {
     static let primaryTextColor = Color("PrimaryText")
     static let secondaryTextColor = Color("SecondaryText")
     static let textOnYellowColor = Color("TextOnYellow")
-    static let AuthPrimaryText = Color("AuthPrimaryText")
+    static let authPrimaryTextColor = Color("AuthPrimaryText")
 
     // MARK: - Button Colors
 

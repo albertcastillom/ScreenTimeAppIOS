@@ -19,7 +19,7 @@ private struct AuthInputStyle: ViewModifier {
             .padding(.horizontal, AuthControlLayout.contentInset)
             .frame(maxWidth: .infinity)
             .frame(height: AuthControlLayout.height)
-            .background(Constants.inputBackgroundColor)
+            .background(AppTheme.inputBackgroundColor)
             .clipShape(
                 RoundedRectangle(
                     cornerRadius: AuthControlLayout.cornerRadius,
@@ -36,8 +36,8 @@ private struct AuthPrimaryButtonStyle: ViewModifier {
             .frame(maxWidth: .infinity)
             .frame(height: AuthControlLayout.height)
             .font(.headline)
-            .background(Constants.buttonBackgroundColor)
-            .foregroundStyle(Constants.buttonForegroundColor)
+            .background(AppTheme.buttonBackgroundColor)
+            .foregroundStyle(AppTheme.buttonForegroundColor)
             .clipShape(
                 RoundedRectangle(
                     cornerRadius: AuthControlLayout.cornerRadius,

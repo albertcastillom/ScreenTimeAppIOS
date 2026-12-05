@@ -13,7 +13,7 @@ struct LeaderboardView: View {
 
     var body: some View {
         ZStack {
-            Constants.appBackgroundColor.ignoresSafeArea()
+            AppTheme.appBackgroundColor.ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 16) {
@@ -38,7 +38,7 @@ struct LeaderboardView: View {
             Text("Leaderboard")
                 .font(.largeTitle)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.primaryTextColor)
+                .foregroundStyle(AppTheme.primaryTextColor)
 
             Spacer()
         }
@@ -59,13 +59,13 @@ struct LeaderboardView: View {
                 }
                 .background(
                     selectedScope == scope
-                        ? Constants.buttonBackgroundColor
-                        : Constants.inputBackgroundColor
+                        ? AppTheme.buttonBackgroundColor
+                        : AppTheme.inputBackgroundColor
                 )
                 .foregroundStyle(
                     selectedScope == scope
-                        ? Constants.buttonForegroundColor
-                        : Constants.primaryTextColor
+                        ? AppTheme.buttonForegroundColor
+                        : AppTheme.primaryTextColor
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
@@ -88,14 +88,14 @@ struct LeaderboardView: View {
                 Text(selectedScope.title)
                     .font(.title2)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 Spacer()
 
                 Text(periodTitle)
                     .font(.caption)
                     .fontWeight(.semibold)
-                    .foregroundStyle(Constants.textOnYellowColor.opacity(0.75))
+                    .foregroundStyle(AppTheme.textOnYellowColor.opacity(0.75))
             }
 
             if viewModel.isLoading && displayedEntries.isEmpty {
@@ -106,7 +106,7 @@ struct LeaderboardView: View {
                 errorContent(errorMessage)
             } else if displayedEntries.isEmpty {
                 Text(emptyMessage)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
                     .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
             } else {
                 ForEach(Array(displayedEntries.enumerated()), id: \.element.id) { index, entry in
@@ -114,14 +114,14 @@ struct LeaderboardView: View {
 
                     if index < displayedEntries.count - 1 {
                         Divider()
-                            .overlay(Constants.textOnYellowColor.opacity(0.2))
+                            .overlay(AppTheme.textOnYellowColor.opacity(0.2))
                     }
                 }
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -145,13 +145,13 @@ struct LeaderboardView: View {
         }
         .background(
             isSelected
-                ? Constants.buttonBackgroundColor
-                : Constants.inputBackgroundColor
+                ? AppTheme.buttonBackgroundColor
+                : AppTheme.inputBackgroundColor
         )
         .foregroundStyle(
             isSelected
-                ? Constants.buttonForegroundColor
-                : Constants.primaryTextColor
+                ? AppTheme.buttonForegroundColor
+                : AppTheme.primaryTextColor
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .disabled(viewModel.isLoading)
@@ -161,19 +161,19 @@ struct LeaderboardView: View {
         HStack(spacing: 12) {
             Text("#\(entry.rank)")
                 .font(.headline)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
                 .frame(width: 36, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.username)
                     .font(.body)
                     .fontWeight(isCurrentUser(entry) ? .bold : .regular)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 if isCurrentUser(entry) {
                     Text("You")
                         .font(.caption)
-                        .foregroundStyle(Constants.textOnYellowColor.opacity(0.75))
+                        .foregroundStyle(AppTheme.textOnYellowColor.opacity(0.75))
                 }
             }
 
@@ -182,7 +182,7 @@ struct LeaderboardView: View {
             Text(formattedDuration(entry.totalMinutes))
                 .font(.body)
                 .fontWeight(.semibold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
@@ -194,7 +194,7 @@ struct LeaderboardView: View {
     private func errorContent(_ message: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(message)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             Button("Retry") {
                 Task {
@@ -203,8 +203,8 @@ struct LeaderboardView: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
-            .background(Constants.cardButtonBackgroundColor)
-            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .background(AppTheme.cardButtonBackgroundColor)
+            .foregroundStyle(AppTheme.cardButtonForegroundColor)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)

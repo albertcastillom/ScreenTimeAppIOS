@@ -30,7 +30,7 @@ struct SessionView: View {
         @Bindable var appBlockingModel = appBlockingModel
 
         ZStack {
-            Constants.appBackgroundColor.ignoresSafeArea(edges: .all)
+            AppTheme.appBackgroundColor.ignoresSafeArea(edges: .all)
             
             if appBlockingModel.isBlocking {
                 VStack {
@@ -47,7 +47,7 @@ struct SessionView: View {
                             Text("Start Focus Session")
                                 .font(.title)
                                 .bold()
-                                .foregroundStyle(Constants.primaryTextColor)
+                                .foregroundStyle(AppTheme.primaryTextColor)
                                 .padding()
                             
                             Spacer()
@@ -58,7 +58,7 @@ struct SessionView: View {
                             Text("Duration")
                                 .font(.title2)
                                 .fontWeight(.bold)
-                                .foregroundStyle(Constants.textOnYellowColor)
+                                .foregroundStyle(AppTheme.textOnYellowColor)
                             
                             LazyVGrid(columns: columns, spacing: 16) {
                                 ForEach(durations, id: \.self) { minutes in
@@ -68,7 +68,7 @@ struct SessionView: View {
                         }
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Constants.cardBackgroundColor)
+                        .background(AppTheme.cardBackgroundColor)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                         .padding(.horizontal)
@@ -80,10 +80,10 @@ struct SessionView: View {
                             Text("Choose a friend to notify")
                                 .font(.title2)
                                 .fontWeight(.bold)
-                                .foregroundStyle(Constants.textOnYellowColor)
+                                .foregroundStyle(AppTheme.textOnYellowColor)
                             
                             Text("They'll get a request to start a session with you")
-                                .foregroundStyle(Constants.textOnYellowColor)
+                                .foregroundStyle(AppTheme.textOnYellowColor)
                                 .fontWeight(.semibold)
                             
                             VStack(alignment: .leading, spacing: 12) {
@@ -94,7 +94,7 @@ struct SessionView: View {
                         }
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Constants.cardBackgroundColor)
+                        .background(AppTheme.cardBackgroundColor)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                         .padding(.horizontal)
@@ -122,8 +122,8 @@ struct SessionView: View {
                                 Text("Start Local Block")
                                     .frame(width: 360, height: 48)
                                     .font(.headline)
-                                    .background(Constants.buttonBackgroundColor)
-                                    .foregroundStyle(Constants.buttonForegroundColor)
+                                    .background(AppTheme.buttonBackgroundColor)
+                                    .foregroundStyle(AppTheme.buttonForegroundColor)
                                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             }
                             .disabled(isUpdatingLocalSession)
@@ -154,8 +154,8 @@ struct SessionView: View {
                             Text("Send Request")
                                 .frame(width: 360, height: 48)
                                 .font(.headline)
-                                .background(Constants.buttonBackgroundColor)
-                                .foregroundStyle(Constants.buttonForegroundColor)
+                                .background(AppTheme.buttonBackgroundColor)
+                                .foregroundStyle(AppTheme.buttonForegroundColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         
@@ -175,7 +175,7 @@ struct SessionView: View {
             Text("Pending Approval")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             ForEach(focusSessionViewModel.sentFocusSessions) { request in
                 sentFocusRequestRow(request)
@@ -183,7 +183,7 @@ struct SessionView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -195,21 +195,21 @@ struct SessionView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(focusSessionViewModel.usernameForSentFocusSessionRequest(request))
                     .font(.headline)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 Text("\(request.durationMinutes) min • \(request.status.rawValue.capitalized)")
                     .font(.subheadline)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 if let goal = request.goal {
                     Text(goal)
                         .font(.subheadline)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                         .lineLimit(3)
                 }
             }
@@ -225,8 +225,8 @@ struct SessionView: View {
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(Constants.cardButtonBackgroundColor)
-                    .foregroundStyle(Constants.cardButtonForegroundColor)
+                    .background(AppTheme.cardButtonBackgroundColor)
+                    .foregroundStyle(AppTheme.cardButtonForegroundColor)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
@@ -244,10 +244,10 @@ struct SessionView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .foregroundStyle(isSelected ? Constants.textOnYellowColor : Constants.cardButtonForegroundColor)
-                .background(isSelected ? Constants.cardBackgroundColor : Constants.cardButtonBackgroundColor, in: shape)
+                .foregroundStyle(isSelected ? AppTheme.textOnYellowColor : AppTheme.cardButtonForegroundColor)
+                .background(isSelected ? AppTheme.cardBackgroundColor : AppTheme.cardButtonBackgroundColor, in: shape)
                 .overlay{
-                    shape.strokeBorder(isSelected ? Constants.borderColor : .clear, lineWidth: 2)
+                    shape.strokeBorder(isSelected ? AppTheme.borderColor : .clear, lineWidth: 2)
                 }
                 .contentShape(shape)
         }
@@ -258,11 +258,11 @@ struct SessionView: View {
             Text("Goal or note")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             Text("Optional. Your friend can see this while deciding whether to accept.")
                 .font(.subheadline)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             TextField(
                 "What do you want to accomplish?",
@@ -271,8 +271,8 @@ struct SessionView: View {
             )
             .lineLimit(3...6)
             .padding(12)
-            .background(Constants.inputBackgroundColor)
-            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .background(AppTheme.inputBackgroundColor)
+            .foregroundStyle(AppTheme.cardButtonForegroundColor)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .onChange(of: focusGoal) { _, newValue in
                 if newValue.count > maximumGoalLength {
@@ -282,12 +282,12 @@ struct SessionView: View {
 
             Text("\(focusGoal.count)/\(maximumGoalLength)")
                 .font(.caption)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -303,10 +303,10 @@ struct SessionView: View {
                 Image(systemName: isFriendSelected ? "checkmark.circle.fill" : "person.crop.circle")
                     .resizable()
                     .frame(width: 30, height: 30)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 Text(friend.username)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 Spacer()
             }
@@ -338,7 +338,7 @@ struct SessionView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Focus Session Active")
                 .font(.title2.bold())
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             if let endDate = appBlockingModel.sessionEndDate {
                 let timerStartDate = Date()
@@ -349,7 +349,7 @@ struct SessionView: View {
                 )
                 .font(.system(size: 42, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             }
 
             if appBlockingModel.activeSessionSource == .local {
@@ -361,8 +361,8 @@ struct SessionView: View {
                     Text("Stop")
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .font(.headline)
-                        .background(Constants.cardButtonBackgroundColor)
-                        .foregroundStyle(Constants.cardButtonForegroundColor)
+                        .background(AppTheme.cardButtonBackgroundColor)
+                        .foregroundStyle(AppTheme.cardButtonForegroundColor)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .disabled(isUpdatingLocalSession)
@@ -370,7 +370,7 @@ struct SessionView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)

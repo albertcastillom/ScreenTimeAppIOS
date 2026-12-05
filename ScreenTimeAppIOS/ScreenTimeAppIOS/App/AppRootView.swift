@@ -9,9 +9,10 @@ import SwiftUI
 import FamilyControls
 
 struct AppRootView: View {
-    
     @Environment(AuthManager.self) private var authManager
+    @Environment(InviteRouter.self) private var inviteRouter
     @StateObject private var screenTimeManager = PermissionManager()
+    @State private var friendInviteViewModel = FriendInviteViewModel()
     
     var body: some View {
         Group {
@@ -47,6 +48,15 @@ struct AppRootView: View {
                     .task {
                         await PushNotificationManager.shared.registerForPushNotifications()
                     }
+                    .sheet(isPresented: inviteSheetPresented) {
+                        if let inviterID = inviteRouter.pendingInviterID {
+                            FriendInviteConfirmationView(
+                                inviterID: inviterID,
+                                onFinish: finishInvite,
+                                viewModel: friendInviteViewModel
+                            )
+                        }
+                    }
                     
                 case .failed(let message):
                     startupErrorView(message)
@@ -57,24 +67,42 @@ struct AppRootView: View {
             await authManager.start()
         }
     }
+
+    private var inviteSheetPresented: Binding<Bool> {
+        Binding(
+            get: {
+                inviteRouter.pendingInviterID != nil
+            },
+            set: { isPresented in
+                if !isPresented {
+                    finishInvite()
+                }
+            }
+        )
+    }
+
+    private func finishInvite() {
+        inviteRouter.clearPendingInvite()
+        friendInviteViewModel.reset()
+    }
     
     private func startupErrorView(_ message: String) -> some View {
         
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
 
             VStack(spacing: 16) {
                 Image(systemName: "wifi.exclamationmark")
                     .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                 Text("Unable to Check Your Session")
                     .font(.title2)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                 Text(message)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
 
@@ -95,4 +123,5 @@ struct AppRootView: View {
 #Preview {
     AppRootView()
         .environment(AuthManager(service: SupabaseAuthService()))
+        .environment(InviteRouter())
 }

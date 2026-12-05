@@ -14,13 +14,13 @@ struct ProfileView: View {
     
     var body: some View {
         ZStack {
-            Constants.appBackgroundColor.ignoresSafeArea(edges: .all)
+            AppTheme.appBackgroundColor.ignoresSafeArea(edges: .all)
             VStack {
                 HStack {
                     Text("Profile")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.primaryTextColor)
+                        .foregroundStyle(AppTheme.primaryTextColor)
                     
                     Spacer()
                 }
@@ -43,14 +43,14 @@ struct ProfileView: View {
                     Text("Global Leaderboard")
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                     HStack {
                         Text("Opt-In")
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
                 
                         Toggle("", isOn: leaderboardVisibilityBinding)
                             .toggleStyle(.switch)
-                            .tint(Constants.cardButtonBackgroundColor)
+                            .tint(AppTheme.cardButtonBackgroundColor)
                             .disabled(
                                 viewModel.profile == nil ||
                                 viewModel.isUpdatingLeaderboardVisibility
@@ -64,7 +64,7 @@ struct ProfileView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Constants.cardBackgroundColor)
+                .background(AppTheme.cardBackgroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                 .padding(.horizontal)
@@ -75,25 +75,25 @@ struct ProfileView: View {
                     Text("Notifications")
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                     HStack {
                         Text("Push Notifications")
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
                         Toggle("", isOn: .constant(true))
                             .toggleStyle(.switch)
-                            .tint(Constants.cardButtonBackgroundColor)
+                            .tint(AppTheme.cardButtonBackgroundColor)
                     }
                     HStack {
                         Text("Friend Requests")
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
                         Toggle("", isOn: .constant(true))
                             .toggleStyle(.switch)
-                            .tint(Constants.cardButtonBackgroundColor)
+                            .tint(AppTheme.cardButtonBackgroundColor)
                     }
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Constants.cardBackgroundColor)
+                .background(AppTheme.cardBackgroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                 .padding(.horizontal)
@@ -103,20 +103,20 @@ struct ProfileView: View {
                     Text("About")
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                     Text("Privacy Policy")
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                         .font(.body)
                         .fontWeight(.semibold)
                     
                     Text("Terms of Service")
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                         .font(.body)
                         .fontWeight(.semibold)
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Constants.cardBackgroundColor)
+                .background(AppTheme.cardBackgroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                 .padding(.horizontal)
@@ -132,8 +132,8 @@ struct ProfileView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .font(.headline)
-                .background(Constants.buttonBackgroundColor)
-                .foregroundStyle(Constants.buttonForegroundColor)
+                .background(AppTheme.buttonBackgroundColor)
+                .foregroundStyle(AppTheme.buttonForegroundColor)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .padding(.horizontal)
                 
@@ -203,7 +203,7 @@ struct ProfileView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -227,17 +227,17 @@ struct ProfileView: View {
             Image(systemName: "person.crop.circle")
                 .resizable()
                 .frame(width: 50, height: 50)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(profile.username)
                     .font(.body)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
                 
                 Text(memberSinceText(for: profile.createdAt))
                     .font(.body)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
             }
             Spacer()
                 
@@ -245,8 +245,8 @@ struct ProfileView: View {
                 print("edit Profile")
             }
             .padding()
-            .background(Constants.cardButtonBackgroundColor)
-            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .background(AppTheme.cardButtonBackgroundColor)
+            .foregroundStyle(AppTheme.cardButtonForegroundColor)
             .clipShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
         }
     }
@@ -256,7 +256,7 @@ struct ProfileView: View {
             Text(viewModel.errorMessage ?? "Profile unavailable")
                 .font(.body)
                 .fontWeight(.semibold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             Button("Retry") {
                 Task {
@@ -265,8 +265,8 @@ struct ProfileView: View {
             }
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
-            .background(Constants.cardButtonBackgroundColor)
-            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .background(AppTheme.cardButtonBackgroundColor)
+            .foregroundStyle(AppTheme.cardButtonForegroundColor)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
@@ -285,21 +285,21 @@ struct ProfileView: View {
             Text(value)
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
             Text(title)
                 .font(.caption)
                 .fontWeight(.semibold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
         .padding(12)
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: .infinity)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
     }

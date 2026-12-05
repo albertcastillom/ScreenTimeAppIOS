@@ -22,14 +22,24 @@ final class LeaderboardViewModel {
     var isLoading = false
     var errorMessage: String?
 
-    private let service: SupabaseService
+    private let profileService: any ProfileServicing
+    private let leaderboardService: any LeaderboardServicing
+    private let focusSessionService: any FocusSessionServicing
 
     init() {
-        self.service = SupabaseService()
+        self.profileService = ProfileService()
+        self.leaderboardService = LeaderboardService()
+        self.focusSessionService = FocusSessionService()
     }
 
-    init(service: SupabaseService) {
-        self.service = service
+    init(
+        profileService: any ProfileServicing,
+        leaderboardService: any LeaderboardServicing,
+        focusSessionService: any FocusSessionServicing
+    ) {
+        self.profileService = profileService
+        self.leaderboardService = leaderboardService
+        self.focusSessionService = focusSessionService
     }
 
     func loadLeaderboard() async {
@@ -37,10 +47,10 @@ final class LeaderboardViewModel {
         errorMessage = nil
 
         do {
-            async let profile = service.getCurrentProfile()
-            async let friendLeaderboard = service.getFriendLeaderboard(period: selectedPeriod)
-            async let globalLeaderboard = service.getGlobalLeaderboard(period: selectedPeriod)
-            async let sessions = service.getTotalUserFocusSessions()
+            async let profile = profileService.getCurrentProfile()
+            async let friendLeaderboard = leaderboardService.getFriendLeaderboard(period: selectedPeriod)
+            async let globalLeaderboard = leaderboardService.getGlobalLeaderboard(period: selectedPeriod)
+            async let sessions = focusSessionService.getTotalUserFocusSessions()
 
             let (loadedProfile, loadedFriends, loadedGlobal, loadedSessions) = try await (
                 profile,

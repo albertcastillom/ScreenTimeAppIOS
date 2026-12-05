@@ -50,9 +50,12 @@ ScreenTimeAppIOS/
 │   │   ├── Friends/                  # Friends and focus-request coordination
 │   │   ├── Home/                     # Home and focus-session screens
 │   │   ├── Leaderboard/              # Prototype leaderboard UI
-│   │   ├── Profile/                  # Profile and account controls
-│   │   └── database/                 # Supabase client, models, queries, and RPC calls
-│   └── ScreenTime/                   # Authorization, selection persistence, and shields
+│   │   └── Profile/                  # Profile and account controls
+│   ├── Services/
+│   │   ├── Database/                 # Focused Supabase services and shared models
+│   │   └── Notifications/            # Push registration and token lifecycle
+│   └── ScreenTime/                   # Authorization, local selection, and shields
+├── Shared/                           # App-group state shared with the monitor extension
 ├── ScreenTimeMonitor/                # Device Activity Monitor extension
 └── ScreenTimeAppIOS.xcodeproj
 

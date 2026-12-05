@@ -20,7 +20,7 @@ struct HomeView: View {
     var body: some View {
         @Bindable var appBlockingModel = appBlockingModel
         ZStack {
-            Constants.appBackgroundColor
+            AppTheme.appBackgroundColor
                 .ignoresSafeArea()
 
             ScrollView {
@@ -30,7 +30,7 @@ struct HomeView: View {
                         Text("Home")
                             .font(.largeTitle)
                             .fontWeight(.bold)
-                            .foregroundStyle(Constants.primaryTextColor)
+                            .foregroundStyle(AppTheme.primaryTextColor)
 
                         Spacer()
 
@@ -38,7 +38,7 @@ struct HomeView: View {
                             Image(systemName: "person.crop.circle")
                                 .resizable()
                                 .frame(width: 30, height: 30)
-                                .foregroundStyle(Constants.primaryTextColor)
+                                .foregroundStyle(AppTheme.primaryTextColor)
                         }
                     }
                     .padding(.horizontal)
@@ -62,22 +62,22 @@ struct HomeView: View {
                         Text("Start a Focus Session")
                             .font(.title2)
                             .fontWeight(.bold)
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
 
                         Text("Send a session request to a friend. Add an optional todo list or note to help you stay focused.")
                             .font(.body)
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
                             .lineLimit(3)
 
                         NavigationLink(destination: SessionView()) {
                             Image(systemName: "play.circle.fill")
                                 .font(.title)
-                                .foregroundStyle(Constants.textOnYellowColor)
+                                .foregroundStyle(AppTheme.textOnYellowColor)
                         }
                     }
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Constants.cardBackgroundColor)
+                    .background(AppTheme.cardBackgroundColor)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal)
@@ -87,12 +87,12 @@ struct HomeView: View {
                         Text("What Gets Blocked")
                             .font(.title2)
                             .fontWeight(.bold)
-                            .foregroundStyle(Constants.textOnYellowColor)
+                            .foregroundStyle(AppTheme.textOnYellowColor)
 
                         if appBlockingModel.blockedSelectionSummary.isEmpty {
                             Text("No apps selected")
                                 .font(.body)
-                                .foregroundStyle(Constants.textOnYellowColor)
+                                .foregroundStyle(AppTheme.textOnYellowColor)
                         } else {
                             HStack{
                                 ForEach(appBlockingModel.blockedSelectionSummary, id: \.self) { item in
@@ -109,8 +109,8 @@ struct HomeView: View {
                             Text("Choose Apps to Block")
                                 .frame(maxWidth: .infinity, minHeight: 48)
                                 .font(.headline)
-                                .background(Constants.cardButtonBackgroundColor)
-                                .foregroundStyle(Constants.cardButtonForegroundColor)
+                                .background(AppTheme.cardButtonBackgroundColor)
+                                .foregroundStyle(AppTheme.cardButtonForegroundColor)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .familyActivityPicker(
@@ -120,7 +120,7 @@ struct HomeView: View {
                     }
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Constants.cardBackgroundColor)
+                    .background(AppTheme.cardBackgroundColor)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal)
@@ -146,7 +146,7 @@ struct HomeView: View {
             Text("Focus Requests")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             ForEach(focusSessionViewModel.pendingFocusSessions) { request in
                 incomingFocusRequestRow(request)
@@ -154,7 +154,7 @@ struct HomeView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -167,16 +167,16 @@ struct HomeView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 30, height: 30)
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(focusSessionViewModel.usernameForPendingFocusSessionRequest(request))
                         .font(.headline)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
 
                     Text("\(request.durationMinutes) min • Pending")
                         .font(.subheadline)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                 }
 
                 Spacer()
@@ -186,16 +186,16 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Goal")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
 
                     Text(goal)
                         .font(.body)
-                        .foregroundStyle(Constants.textOnYellowColor)
+                        .foregroundStyle(AppTheme.textOnYellowColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Constants.cardButtonBackgroundColor.opacity(0.35))
+                .background(AppTheme.cardButtonBackgroundColor.opacity(0.35))
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
@@ -208,8 +208,8 @@ struct HomeView: View {
                     Text("Decline")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Constants.cardButtonBackgroundColor)
-                        .foregroundStyle(Constants.cardButtonForegroundColor)
+                        .background(AppTheme.cardButtonBackgroundColor)
+                        .foregroundStyle(AppTheme.cardButtonForegroundColor)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
 
@@ -221,8 +221,8 @@ struct HomeView: View {
                     Text("Accept")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Constants.cardButtonBackgroundColor)
-                        .foregroundStyle(Constants.cardButtonForegroundColor)
+                        .background(AppTheme.cardButtonBackgroundColor)
+                        .foregroundStyle(AppTheme.cardButtonForegroundColor)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
@@ -237,8 +237,8 @@ struct HomeView: View {
             .lineLimit(1)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(Constants.cardButtonBackgroundColor)
-            .foregroundStyle(Constants.cardButtonForegroundColor)
+            .background(AppTheme.cardButtonBackgroundColor)
+            .foregroundStyle(AppTheme.cardButtonForegroundColor)
             .clipShape(Capsule())
     }
 

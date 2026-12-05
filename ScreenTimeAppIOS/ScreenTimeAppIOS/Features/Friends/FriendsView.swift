@@ -25,7 +25,7 @@ struct FriendsView: View {
     
     var body: some View {
         ZStack {
-            Constants.appBackgroundColor
+            AppTheme.appBackgroundColor
                 .ignoresSafeArea()
             
             VStack {
@@ -34,7 +34,7 @@ struct FriendsView: View {
                     Text("Friends")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.primaryTextColor)
+                        .foregroundStyle(AppTheme.primaryTextColor)
                     
                     Spacer()
                 }
@@ -50,7 +50,7 @@ struct FriendsView: View {
                 if let errorMessage = viewModel.errorMessage {
                     Text(errorMessage)
                         .font(.body)
-                        .foregroundStyle(Constants.secondaryTextColor)
+                        .foregroundStyle(AppTheme.secondaryTextColor)
                         .padding(.horizontal)
                 }
                 
@@ -66,8 +66,8 @@ struct FriendsView: View {
                 } label: {
                     Label("Add Friend", systemImage: "person.badge.plus")
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Constants.buttonBackgroundColor)
-                        .foregroundStyle(Constants.buttonForegroundColor)
+                        .background(AppTheme.buttonBackgroundColor)
+                        .foregroundStyle(AppTheme.buttonForegroundColor)
                         .clipShape(
                             RoundedRectangle(
                                 cornerRadius: 16,
@@ -89,8 +89,8 @@ struct FriendsView: View {
                     ) {
                         Label("Invite a Friend", systemImage: "square.and.arrow.up")
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Constants.buttonBackgroundColor)
-                            .foregroundStyle(Constants.buttonForegroundColor)
+                            .background(AppTheme.buttonBackgroundColor)
+                            .foregroundStyle(AppTheme.buttonForegroundColor)
                             .clipShape(
                                 RoundedRectangle(
                                     cornerRadius: 16,
@@ -118,11 +118,11 @@ struct FriendsView: View {
             Text("Pending Requests")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             
             if viewModel.pendingRequests.isEmpty {
                 Text("No pending requests")
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
             } else {
                 ForEach(viewModel.pendingRequests) { request in
                     pendingRequestRow(request)
@@ -131,7 +131,7 @@ struct FriendsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -142,18 +142,18 @@ struct FriendsView: View {
             Text("Friends: \(viewModel.friendsCount)")
                 .font(.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             
             if viewModel.friends.isEmpty {
                 Text("No friends yet")
-                    .foregroundStyle(Constants.textOnYellowColor)
+                    .foregroundStyle(AppTheme.textOnYellowColor)
             } else {
                 
                 ForEach(Array(viewModel.friends.enumerated()), id: \.element.id){ index, friend in
                     friendRow(friend)
                     if index < viewModel.friends.count - 1{
                         Divider()
-                            .overlay(Constants.textOnYellowColor.opacity(0.25))
+                            .overlay(AppTheme.textOnYellowColor.opacity(0.25))
                             .padding(.trailing, 16)
                     }
                 }
@@ -161,7 +161,7 @@ struct FriendsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
         .padding(.horizontal)
@@ -171,7 +171,7 @@ struct FriendsView: View {
     private func friendRow(_ friend: Profile) -> some View {
         HStack {
             Text(friend.username)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             Spacer()
             Button("Remove") {
                 Task {
@@ -181,7 +181,7 @@ struct FriendsView: View {
             .buttonStyle(.borderedProminent)
             .font(.caption.weight(.semibold))
             .controlSize(.small)
-            .tint(Constants.cardButtonBackgroundColor)
+            .tint(AppTheme.cardButtonBackgroundColor)
             .accessibilityLabel("Remove \(friend.username)")
         }
     }
@@ -189,20 +189,20 @@ struct FriendsView: View {
     private func pendingRequestRow(_ request: Friendship) -> some View {
         HStack {
             Text(viewModel.usernameForPendingRequest(request))
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
             Spacer()
             Button("Accept") {
                 Task {
                     await viewModel.acceptFriendRequest(request)
                 }
             }
-            .foregroundStyle(Constants.textOnYellowColor)
+            .foregroundStyle(AppTheme.textOnYellowColor)
             Button("Decline") {
                 Task {
                     await viewModel.rejectFriendRequest(request)
                 }
             }
-            .foregroundStyle(Constants.textOnYellowColor)
+            .foregroundStyle(AppTheme.textOnYellowColor)
         }
     }
     

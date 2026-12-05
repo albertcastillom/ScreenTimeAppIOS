@@ -17,13 +17,15 @@ final class PushNotificationManager {
     private(set) var pendingFocusRequestID: UUID?
 
     private var hasStartedRegistration = false
-    private let service = SupabaseService()
+    private let service: any PushTokenServicing
     private let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "ScreenTimeAppIOS",
         category: "PushNotifications"
     )
 
-    private init() {}
+    private init(service: (any PushTokenServicing)? = nil) {
+        self.service = service ?? PushTokenService()
+    }
 
     /// Requests visible-notification permission when needed and registers this
     /// installation with APNs. Calling this more than once per launch is safe.

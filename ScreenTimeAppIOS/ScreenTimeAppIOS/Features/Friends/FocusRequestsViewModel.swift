@@ -25,16 +25,27 @@ final class FocusRequestsViewModel {
 
     // MARK: - Dependencies
 
-    private let service: SupabaseService
+    private let friendshipService: any FriendshipServicing
+    private let focusRequestService: any FocusRequestServicing
+    private let profileService: any ProfileServicing
 
     // MARK: - Initialization
 
     init() {
-        self.service = SupabaseService()
+        let profileService = ProfileService()
+        self.profileService = profileService
+        self.friendshipService = FriendshipService(profileService: profileService)
+        self.focusRequestService = FocusRequestService()
     }
 
-    init(service: SupabaseService) {
-        self.service = service
+    init(
+        friendshipService: any FriendshipServicing,
+        focusRequestService: any FocusRequestServicing,
+        profileService: any ProfileServicing
+    ) {
+        self.friendshipService = friendshipService
+        self.focusRequestService = focusRequestService
+        self.profileService = profileService
     }
 
     // MARK: - Derived State
@@ -54,9 +65,9 @@ final class FocusRequestsViewModel {
         errorMessage = nil
 
         do {
-            async let friends = service.getFriends()
-            async let incomingFocusSessions = service.getIncomingFocusRequests()
-            async let outgoingFocusSessions = service.getOutgoingFocusRequests()
+            async let friends = friendshipService.getFriends()
+            async let incomingFocusSessions = focusRequestService.getIncomingFocusRequests()
+            async let outgoingFocusSessions = focusRequestService.getOutgoingFocusRequests()
 
             self.friends = try await friends
             self.pendingFocusSessions = try await incomingFocusSessions.filter { $0.status == .pending }
@@ -118,7 +129,7 @@ final class FocusRequestsViewModel {
         errorMessage = nil
 
         do {
-            let request = try await service.createFocusRequest(
+            let request = try await focusRequestService.createFocusRequest(
                 approverID: approverID,
                 durationMinutes: durationMinutes,
                 goal: goal
@@ -136,7 +147,7 @@ final class FocusRequestsViewModel {
         errorMessage = nil
 
         do {
-            _ = try await service.acceptFocusRequest(id: request.id)
+            _ = try await focusRequestService.acceptFocusRequest(id: request.id)
             pendingFocusSessions.removeAll { $0.id == request.id }
             removePendingProfileIfUnused(for: request.requesterID)
         } catch {
@@ -148,7 +159,7 @@ final class FocusRequestsViewModel {
         errorMessage = nil
 
         do {
-            _ = try await service.declineFocusRequest(id: request.id)
+            _ = try await focusRequestService.declineFocusRequest(id: request.id)
             pendingFocusSessions.removeAll { $0.id == request.id }
             removePendingProfileIfUnused(for: request.requesterID)
         } catch {
@@ -162,7 +173,7 @@ final class FocusRequestsViewModel {
         errorMessage = nil
 
         do {
-            _ = try await service.cancelFocusRequest(id: request.id)
+            _ = try await focusRequestService.cancelFocusRequest(id: request.id)
             sentFocusSessions.removeAll { $0.id == request.id }
             removeSentProfileIfUnused(for: request.approverID)
         } catch {
@@ -176,7 +187,7 @@ final class FocusRequestsViewModel {
         var profilesByID: [UUID: Profile] = [:]
 
         for id in Set(ids) {
-            profilesByID[id] = try await service.getProfile(id: id)
+            profilesByID[id] = try await profileService.getProfile(id: id)
         }
 
         return profilesByID

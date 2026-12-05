@@ -23,7 +23,7 @@ struct ResetPasswordView: View {
 
     var body: some View {
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 16) {
@@ -31,17 +31,17 @@ struct ResetPasswordView: View {
 
                     Image(systemName: "lock.rotation")
                         .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(Constants.accentColor)
+                        .foregroundStyle(AppTheme.accentColor)
                         .accessibilityHidden(true)
 
                     Text("Choose a New Password")
                         .font(.title)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.AuthPrimaryText)
+                        .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                     Text("Use at least 6 characters and enter the same password twice.")
                         .font(.body)
-                        .foregroundStyle(Constants.AuthPrimaryText)
+                        .foregroundStyle(AppTheme.authPrimaryTextColor)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
 
@@ -111,7 +111,7 @@ private extension ResetPasswordView {
 
             if !password.isEmpty && !confirmedPassword.isEmpty {
                 Image(systemName: passwordsMatch ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundStyle(passwordsMatch ? Constants.accentColor : .red)
+                    .foregroundStyle(passwordsMatch ? AppTheme.accentColor : .red)
                     .accessibilityLabel(passwordsMatch ? "Passwords match" : "Passwords do not match")
             }
         }

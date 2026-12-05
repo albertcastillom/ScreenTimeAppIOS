@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import OSLog
 
 
 enum FriendSearchResultState {
@@ -31,16 +32,27 @@ final class FriendsViewModel {
     var isLoading = false
     var errorMessage: String?
 
-    private let service: SupabaseService
+    private let friendshipService: any FriendshipServicing
+    private let profileService: any ProfileServicing
+    @ObservationIgnored private let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "ScreenTimeAppIOS",
+        category: "Friends"
+    )
 
     // MARK: - Initialization
 
     init() {
-        self.service = SupabaseService()
+        let profileService = ProfileService()
+        self.profileService = profileService
+        self.friendshipService = FriendshipService(profileService: profileService)
     }
 
-    init(service: SupabaseService) {
-        self.service = service
+    init(
+        friendshipService: any FriendshipServicing,
+        profileService: any ProfileServicing
+    ) {
+        self.friendshipService = friendshipService
+        self.profileService = profileService
     }
 
     // MARK: - Derived State
@@ -60,10 +72,10 @@ final class FriendsViewModel {
         errorMessage = nil
 
         do {
-            async let friends = service.getFriends()
-            async let pendingRequests = service.getPendingFriendRequests()
-            async let outgoingRequests = service.getOutgoingPendingFriendRequests()
-            async let currentProfile = service.getCurrentProfile()
+            async let friends = friendshipService.getFriends()
+            async let pendingRequests = friendshipService.getPendingFriendRequests()
+            async let outgoingRequests = friendshipService.getOutgoingPendingFriendRequests()
+            async let currentProfile = profileService.getCurrentProfile()
 
             self.friends = try await friends
             self.pendingRequests = try await pendingRequests
@@ -88,7 +100,7 @@ final class FriendsViewModel {
             return nil
         }
 
-        return AppConstants.inviteBaseURL
+        return AppConfiguration.inviteBaseURL
             .appendingPathComponent("invite")
             .appendingPathComponent(
                 currentProfile.id.uuidString.lowercased()
@@ -105,7 +117,7 @@ final class FriendsViewModel {
         }
 
         do {
-            searchResults = try await service.searchProfiles(usernameQuery: trimmedQuery)
+            searchResults = try await profileService.searchProfiles(usernameQuery: trimmedQuery)
         } catch {
             errorMessage = "Failed to search profiles."
         }
@@ -140,7 +152,7 @@ final class FriendsViewModel {
 
     func acceptFriendRequest(_ request: Friendship) async {
         do {
-            _ = try await service.acceptFriendRequest(id: request.id)
+            _ = try await friendshipService.acceptFriendRequest(id: request.id)
             await loadFriendsScreen()
         } catch {
             errorMessage = "Failed to accept friend request."
@@ -149,7 +161,7 @@ final class FriendsViewModel {
 
     func rejectFriendRequest(_ request: Friendship) async {
         do {
-            _ = try await service.rejectFriendRequest(id: request.id)
+            _ = try await friendshipService.rejectFriendRequest(id: request.id)
             pendingRequests.removeAll { $0.id == request.id }
             removePendingProfileIfUnused(for: request.requesterID)
         } catch {
@@ -180,7 +192,7 @@ final class FriendsViewModel {
            }
 
         do {
-            _ = try await service.sendFriendRequest(to: profile.id)
+            _ = try await friendshipService.sendFriendRequest(to: profile.id)
             searchResults.removeAll { $0.id == profile.id }
         } catch {
             errorMessage = "Failed to send friend request."
@@ -188,14 +200,23 @@ final class FriendsViewModel {
     }
 
     func removeFriend(_ profile: Profile) async {
+        errorMessage = nil
+
         do {
             guard let friendship = try await acceptedFriendship(with: profile) else {
+                logger.error(
+                    "Failed to remove friend: no accepted friendship found for profile \(profile.id.uuidString, privacy: .private(mask: .hash))"
+                )
+                errorMessage = "Friendship could not be found. Refresh and try again."
                 return
             }
 
-            try await service.deleteFriendship(id: friendship.id)
+            try await friendshipService.deleteFriendship(id: friendship.id)
             friends.removeAll { $0.id == profile.id }
         } catch {
+            logger.error(
+                "Failed to remove friend for profile \(profile.id.uuidString, privacy: .private(mask: .hash)): \(String(reflecting: error), privacy: .public)"
+            )
             errorMessage = "Failed to remove friend."
         }
     }
@@ -203,7 +224,7 @@ final class FriendsViewModel {
     // MARK: - Helpers
 
     private func acceptedFriendship(with profile: Profile) async throws -> Friendship? {
-        let friendships = try await service.getAcceptedFriendships()
+        let friendships = try await friendshipService.getAcceptedFriendships(for: nil)
         return friendships.first { friendship in
             friendship.requesterID == profile.id || friendship.addresseeID == profile.id
         }
@@ -213,7 +234,7 @@ final class FriendsViewModel {
         var profilesByID: [UUID: Profile] = [:]
 
         for id in Set(ids) {
-            profilesByID[id] = try await service.getProfile(id: id)
+            profilesByID[id] = try await profileService.getProfile(id: id)
         }
 
         return profilesByID

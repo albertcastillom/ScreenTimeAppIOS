@@ -24,20 +24,20 @@ struct LoginView: View {
 
     var body: some View {
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
 
             VStack {
                 Spacer()
                 Text("Commit: Social App Blocker")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 Spacer()
 
                 Text("Login")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 TextField("Email Address", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
@@ -78,7 +78,7 @@ struct LoginView: View {
                     ForgotPasswordView()
                 }
                 .fontWeight(.semibold)
-                .foregroundStyle(Constants.AuthPrimaryText)
+                .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                 authenticationFeedback
 
@@ -87,10 +87,10 @@ struct LoginView: View {
                 Button { dismiss() } label: {
                     HStack(spacing: 3){
                         Text("Don't have an account?")
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
                         Text("Sign Up")
                             .fontWeight(.semibold)
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
                         }
                 }
             }
@@ -113,7 +113,7 @@ private extension LoginView{
         } else if let message = authManager.authenticationNotice {
             Text(message)
                 .font(.footnote)
-                .foregroundStyle(Constants.AuthPrimaryText)
+                .foregroundStyle(AppTheme.authPrimaryTextColor)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }

@@ -32,6 +32,6 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
         store.shield.applicationCategories = nil
         store.shield.webDomains = nil
 
-        stateStore.clearBlockingState()
+        stateStore.markBlockingEnded()
     }
 }

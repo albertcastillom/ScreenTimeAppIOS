@@ -31,7 +31,7 @@ struct SignupFinishView: View {
 
     var body: some View {
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
 
             VStack {
 
@@ -40,10 +40,10 @@ struct SignupFinishView: View {
                 Text("Finish Signing Up")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 Text("Please fill out the fields")
                     .font(.body)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 TextField("Enter your email", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
@@ -81,7 +81,7 @@ struct SignupFinishView: View {
 
                     if !password.isEmpty && !confirmedPassword.isEmpty {
                         Image(systemName: passwordsMatch ? "checkmark.circle.fill" : "xmark.circle.fill")
-                            .foregroundStyle(passwordsMatch ? Constants.accentColor : .red)
+                            .foregroundStyle(passwordsMatch ? AppTheme.accentColor : .red)
                     }
                 }
                 .authInputStyle()
@@ -96,7 +96,7 @@ struct SignupFinishView: View {
 
                     if !password.isEmpty && !confirmedPassword.isEmpty {
                         Image(systemName: passwordsMatch ? "checkmark.circle.fill" : "xmark.circle.fill")
-                            .foregroundStyle(passwordsMatch ? Constants.accentColor : .red)
+                            .foregroundStyle(passwordsMatch ? AppTheme.accentColor : .red)
                     }
                 }
                 .authInputStyle()
@@ -126,11 +126,11 @@ struct SignupFinishView: View {
                 } label: {
                     HStack(spacing: 3){
                         Text("Already have an account?")
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                         Text("Login")
                             .fontWeight(.semibold)
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
                     }
                 }
             }
@@ -159,7 +159,7 @@ private extension SignupFinishView{
         } else if let message = authManager.authenticationNotice {
             Text(message)
                 .font(.footnote)
-                .foregroundStyle(Constants.AuthPrimaryText)
+                .foregroundStyle(AppTheme.authPrimaryTextColor)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }

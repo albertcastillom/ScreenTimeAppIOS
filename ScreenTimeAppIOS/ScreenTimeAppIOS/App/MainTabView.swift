@@ -13,23 +13,23 @@ struct MainTabView: View {
 
     var body: some View {
         TabView {
-            Tab(Constants.homeString, systemImage: Constants.homeIconString) {
+            Tab(AppTheme.homeString, systemImage: AppTheme.homeIconString) {
                 NavigationStack {
                     HomeView()
                 }
             }
-            Tab(Constants.friendsString, systemImage: Constants.friendsIconString) {
+            Tab(AppTheme.friendsString, systemImage: AppTheme.friendsIconString) {
                 NavigationStack {
                     FriendsView()
                 }
             }
-            Tab(Constants.leaderboardString, systemImage: Constants.leaderboardIconString) {
+            Tab(AppTheme.leaderboardString, systemImage: AppTheme.leaderboardIconString) {
                 NavigationStack {
                     LeaderboardView()
                 }
             }
         }
-        .tint(Constants.accentColor)
+        .tint(AppTheme.accentColor)
         .toolbarBackground(.visible, for: .tabBar)
         .toolbarBackground(.ultraThinMaterial, for: .tabBar)
         .task {

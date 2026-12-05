@@ -1,5 +1,5 @@
 //
-//  AppConstants.swift
+//  AppConfiguration.swift
 //  ScreenTimeAppIOS
 //
 //  Created by Albert Castillo on 7/22/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct AppConstants{
+enum AppConfiguration {
     
     static let projectURLString = "https://mbcebxzjsodtcntixcii.supabase.co"
     static let projectAPIKey = "sb_publishable_re-oMhv9pfQpA3VcUadCFw_9QyBpCsP"

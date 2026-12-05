@@ -17,24 +17,24 @@ struct SignUpView: View {
     
     var body: some View {
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
             
             VStack {
                 Spacer()
                 Text("Commit: Social App Blocker")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 
                 Spacer()
                 
                 Text("Create an Account")
                     .font(.title)
                     .fontWeight(.bold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 Text("Please enter your email address to continue")
                     .font(.body)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
                 TextField("Email Address", text: $email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
@@ -70,11 +70,11 @@ struct SignUpView: View {
                 } label: {
                     HStack(spacing: 3){
                         Text("Already have an account?")
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
                         
                         Text("Login")
                             .fontWeight(.semibold)
-                            .foregroundStyle(Constants.AuthPrimaryText)
+                            .foregroundStyle(AppTheme.authPrimaryTextColor)
                     }
                 }
                 

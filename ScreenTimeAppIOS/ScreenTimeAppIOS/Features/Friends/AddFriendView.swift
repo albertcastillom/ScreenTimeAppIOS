@@ -59,7 +59,7 @@ struct AddFriendView: View {
                    searchResultsCard
                }
            }
-           .background(Constants.appBackgroundColor)
+           .background(AppTheme.appBackgroundColor)
     }
 
     private var emptySearchView: some View {
@@ -86,14 +86,14 @@ struct AddFriendView: View {
                 if index < viewModel.searchResults.count - 1 {
                     Divider()
                         .overlay(
-                            Constants.textOnYellowColor.opacity(0.25)
+                            AppTheme.textOnYellowColor.opacity(0.25)
                         )
                         .padding(.leading, 16)
                         .padding(.trailing, 16)
                 }
             }
         }
-        .background(Constants.cardBackgroundColor)
+        .background(AppTheme.cardBackgroundColor)
         .clipShape(
             RoundedRectangle(
                 cornerRadius: 16,
@@ -106,7 +106,7 @@ struct AddFriendView: View {
                 style: .continuous
             )
             .stroke(
-                Constants.textOnYellowColor.opacity(0.1),
+                AppTheme.textOnYellowColor.opacity(0.1),
                 lineWidth: 1
             )
         }
@@ -123,10 +123,10 @@ struct AddFriendView: View {
         HStack(spacing: 12) {
             Image(systemName: "person.crop.circle.fill")
                 .font(.title2)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             Text(profile.username)
-                .foregroundStyle(Constants.textOnYellowColor)
+                .foregroundStyle(AppTheme.textOnYellowColor)
 
             Spacer()
 
@@ -163,7 +163,7 @@ struct AddFriendView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(Constants.cardButtonBackgroundColor)
+                    .tint(AppTheme.cardButtonBackgroundColor)
                     .accessibilityLabel("Add \(profile.username)")
                         
         }
@@ -172,7 +172,7 @@ struct AddFriendView: View {
     private func statusLabel(_ title: String, systemImage: String) -> some View{
         Label(title, systemImage: systemImage)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Constants.textOnYellowColor.opacity(0.7))
+            .foregroundStyle(AppTheme.textOnYellowColor.opacity(0.7))
     }
 
     private func search() {

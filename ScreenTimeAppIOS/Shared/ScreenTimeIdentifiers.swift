@@ -1,6 +1,6 @@
 //
 //  ScreenTimeIdentifiers.swift
-//  ScreenTimeAppIOS
+//  Shared
 //
 
 import DeviceActivity

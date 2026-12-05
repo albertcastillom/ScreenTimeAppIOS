@@ -13,18 +13,18 @@ struct ScreenTimePermissionView: View {
     
     var body: some View {
         ZStack {
-            Constants.appBackgroundColor
+            AppTheme.appBackgroundColor
                 .ignoresSafeArea()
             
             VStack{
                 Text("This App needs Screen Time Permissions")
-                    .foregroundStyle(Constants.primaryTextColor)
+                    .foregroundStyle(AppTheme.primaryTextColor)
                 Button("Request Permissions") {
                     Task {
                         await screenTimeManager.requestAuthorization()
                     }
                 }
-                .foregroundStyle(Constants.accentColor)
+                .foregroundStyle(AppTheme.accentColor)
             }
         }
     }

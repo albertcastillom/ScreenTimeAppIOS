@@ -12,13 +12,13 @@ import Supabase
 /// the same session and no asynchronous Auth work outlives a short-lived client.
 enum SupabaseClientProvider {
     static let shared: SupabaseClient = {
-        guard let projectURL = URL(string: AppConstants.projectURLString) else {
+        guard let projectURL = URL(string: AppConfiguration.projectURLString) else {
             preconditionFailure("Invalid Supabase project URL")
         }
 
         return SupabaseClient(
             supabaseURL: projectURL,
-            supabaseKey: AppConstants.projectAPIKey,
+            supabaseKey: AppConfiguration.projectAPIKey,
             options: SupabaseClientOptions(
                     auth: .init(
                         emitLocalSessionAsInitialSession: true

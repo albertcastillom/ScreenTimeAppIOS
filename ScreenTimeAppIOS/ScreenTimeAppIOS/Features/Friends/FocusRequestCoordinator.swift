@@ -14,7 +14,7 @@ final class FocusRequestCoordinator {
 
     private(set) var errorMessage: String?
 
-    @ObservationIgnored private let service: SupabaseService
+    @ObservationIgnored private let service: any FocusRequestServicing
     @ObservationIgnored private var listenerTask: Task<Void, Never>?
     @ObservationIgnored private var handledRequestIDs: Set<UUID> = []
     @ObservationIgnored private let logger = Logger(
@@ -26,11 +26,11 @@ final class FocusRequestCoordinator {
     private static let maximumRetryDelayNanoseconds: UInt64 = 30_000_000_000
 
     init() {
-        self.service = SupabaseService()
+        self.service = FocusRequestService()
         self.appBlockingModel = AppBlockingModel()
     }
 
-    init(service: SupabaseService, appBlockingModel: AppBlockingModel) {
+    init(service: any FocusRequestServicing, appBlockingModel: AppBlockingModel) {
         self.service = service
         self.appBlockingModel = appBlockingModel
     }

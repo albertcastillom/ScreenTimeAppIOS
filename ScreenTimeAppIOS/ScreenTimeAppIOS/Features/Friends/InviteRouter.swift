@@ -63,7 +63,7 @@ final class InviteRouter {
 
     private func inviterID(fromUniversalLink url: URL) -> UUID? {
         guard
-            url.host?.lowercased() == AppConstants.inviteBaseURL.host?.lowercased(),
+            url.host?.lowercased() == AppConfiguration.inviteBaseURL.host?.lowercased(),
             url.port == nil
         else {
             return nil

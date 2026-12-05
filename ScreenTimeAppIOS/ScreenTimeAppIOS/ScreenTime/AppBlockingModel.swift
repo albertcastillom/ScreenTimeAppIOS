@@ -21,7 +21,7 @@ final class AppBlockingModel {
     /// selected apps are never uploaded or shared with the approving friend.
     var activitySelection = FamilyActivitySelection() {
         didSet {
-            stateStore.saveActivitySelection(activitySelection)
+            activitySelectionStore.save(activitySelection)
         }
     }
     var isBlocking = false
@@ -32,25 +32,29 @@ final class AppBlockingModel {
 
     @ObservationIgnored private let restrictionsService: RestrictionsService
     @ObservationIgnored private let stateStore: BlockingStateStore
-    @ObservationIgnored private let service: SupabaseService
+    @ObservationIgnored private let activitySelectionStore: ActivitySelectionStore
+    @ObservationIgnored private let service: any FocusSessionServicing
 
     init() {
         self.restrictionsService = RestrictionsService()
         self.stateStore = BlockingStateStore()
-        self.service = SupabaseService()
-        activitySelection = stateStore.loadActivitySelection()
+        self.activitySelectionStore = ActivitySelectionStore()
+        self.service = FocusSessionService()
+        activitySelection = activitySelectionStore.load()
         refreshBlockingState()
     }
 
     init(
         restrictionsService: RestrictionsService,
         stateStore: BlockingStateStore,
-        service: SupabaseService? = nil
+        activitySelectionStore: ActivitySelectionStore? = nil,
+        service: (any FocusSessionServicing)? = nil
     ) {
         self.restrictionsService = restrictionsService
         self.stateStore = stateStore
-        self.service = service ?? SupabaseService()
-        activitySelection = stateStore.loadActivitySelection()
+        self.activitySelectionStore = activitySelectionStore ?? ActivitySelectionStore()
+        self.service = service ?? FocusSessionService()
+        activitySelection = self.activitySelectionStore.load()
         refreshBlockingState()
     }
 
@@ -75,8 +79,7 @@ final class AppBlockingModel {
 
         let endDate = Date().addingTimeInterval(TimeInterval(durationMinutes * 60))
         activeSessionSource = source
-        stateStore.saveActiveSessionSource(source)
-        updateBlockingState(isBlocking: true, sessionEndDate: endDate)
+        updateBlockingState(endDate: endDate, source: source)
         return true
     }
 
@@ -163,7 +166,12 @@ final class AppBlockingModel {
 
     func scheduleNaturalCompletion(at endDate: Date) {
         sessionEndDate = endDate
-        stateStore.saveBlockingState(isBlocking: true, sessionEndDate: endDate)
+        if let activeSessionSource {
+            stateStore.markBlockingStarted(
+                endDate: endDate,
+                sourceRawValue: activeSessionSource.rawValue
+            )
+        }
 
         let delayNanoseconds = UInt64(max(0, endDate.timeIntervalSinceNow) * 1_000_000_000)
         Task { [weak self] in
@@ -178,18 +186,15 @@ final class AppBlockingModel {
     }
 
     func refreshBlockingState() {
-        let blockingState = stateStore.loadBlockingState()
+        let blockingState = stateStore.loadSessionState()
         
         isBlocking = blockingState.isBlocking
         sessionEndDate = blockingState.sessionEndDate
         focusSessionID = blockingState.focusSessionID
         
-        if isBlocking{
-            activeSessionSource = stateStore.loadActiveSessionSource()
-        }else{
-            activeSessionSource = nil
-            stateStore.saveActiveSessionSource(nil)
-        }
+        activeSessionSource = isBlocking
+            ? blockingState.activeSessionSourceRawValue.flatMap(ActiveFocusSessionSource.init(rawValue:))
+            : nil
     }
 
     var blockedSelectionSummary: [String] {
@@ -210,19 +215,18 @@ final class AppBlockingModel {
         return summary
     }
 
-    private func updateBlockingState(isBlocking: Bool, sessionEndDate: Date?) {
-        self.isBlocking = isBlocking
-        self.sessionEndDate = sessionEndDate
-        stateStore.saveBlockingState(isBlocking: isBlocking, sessionEndDate: sessionEndDate)
+    private func updateBlockingState(endDate: Date, source: ActiveFocusSessionSource) {
+        isBlocking = true
+        sessionEndDate = endDate
+        stateStore.markBlockingStarted(endDate: endDate, sourceRawValue: source.rawValue)
     }
 
     private func clearBlockingStateAndSessionID() {
         focusSessionID = nil
         activeSessionSource = nil
-        
-        stateStore.saveFocusSessionID(nil)
-        stateStore.saveActiveSessionSource(nil)
-        updateBlockingState(isBlocking: false, sessionEndDate: nil)
+        isBlocking = false
+        sessionEndDate = nil
+        stateStore.clearReconciledSession()
     }
 
     private var hasSelectedActivities: Bool {

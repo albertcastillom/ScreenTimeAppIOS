@@ -17,14 +17,25 @@ final class ProfileViewModel {
     var leaderboardUpdateError: String?
     var errorMessage: String?
 
-    private let service: SupabaseService
+    private let profileService: any ProfileServicing
+    private let friendshipService: any FriendshipServicing
+    private let focusSessionService: any FocusSessionServicing
 
     init() {
-        self.service = SupabaseService()
+        let profileService = ProfileService()
+        self.profileService = profileService
+        self.friendshipService = FriendshipService(profileService: profileService)
+        self.focusSessionService = FocusSessionService()
     }
 
-    init(service: SupabaseService) {
-        self.service = service
+    init(
+        profileService: any ProfileServicing,
+        friendshipService: any FriendshipServicing,
+        focusSessionService: any FocusSessionServicing
+    ) {
+        self.profileService = profileService
+        self.friendshipService = friendshipService
+        self.focusSessionService = focusSessionService
     }
 
     func loadProfile() async {
@@ -32,9 +43,9 @@ final class ProfileViewModel {
         errorMessage = nil
 
         do {
-            async let profile = service.getCurrentProfile()
-            async let friends = service.getAcceptedFriendsCount()
-            async let sessions = service.getTotalUserFocusSessions()
+            async let profile = profileService.getCurrentProfile()
+            async let friends = friendshipService.getAcceptedFriendsCount()
+            async let sessions = focusSessionService.getTotalUserFocusSessions()
 
             self.profile = try await profile
             self.friendsCount = try await friends
@@ -62,7 +73,7 @@ final class ProfileViewModel {
             isUpdatingLeaderboardVisibility = false
         }
         do{
-            try await service.updateGlobalLeaderboardVisibility(isVisible)
+            try await profileService.updateGlobalLeaderboardVisibility(isVisible)
         }catch{
             //restore old value if supabase error
             self.profile?.showOnGlobalLeaderboard = previousValue
@@ -74,7 +85,7 @@ final class ProfileViewModel {
 
     func updateUsername(_ username: String) async {
         do {
-            profile = try await service.updateCurrentUsername(username)
+            profile = try await profileService.updateCurrentUsername(username)
         } catch {
             errorMessage = "Failed to update username."
             print("DEBUG: Failed to update username: \(error)")

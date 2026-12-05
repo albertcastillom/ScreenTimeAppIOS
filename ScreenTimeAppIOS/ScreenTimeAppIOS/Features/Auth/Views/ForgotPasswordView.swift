@@ -18,7 +18,7 @@ struct ForgotPasswordView: View {
 
     var body: some View {
         ZStack {
-            Constants.authSurfaceColor.ignoresSafeArea()
+            AppTheme.authSurfaceColor.ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: 16) {
@@ -26,17 +26,17 @@ struct ForgotPasswordView: View {
 
                     Image(systemName: "envelope.badge")
                         .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(Constants.accentColor)
+                        .foregroundStyle(AppTheme.accentColor)
                         .accessibilityHidden(true)
 
                     Text("Reset Your Password")
                         .font(.title)
                         .fontWeight(.bold)
-                        .foregroundStyle(Constants.AuthPrimaryText)
+                        .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                     Text("Enter the email address for your account and we'll send you a password-reset link.")
                         .font(.body)
-                        .foregroundStyle(Constants.AuthPrimaryText)
+                        .foregroundStyle(AppTheme.authPrimaryTextColor)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
 
@@ -68,7 +68,7 @@ struct ForgotPasswordView: View {
                         dismiss()
                     }
                     .fontWeight(.semibold)
-                    .foregroundStyle(Constants.AuthPrimaryText)
+                    .foregroundStyle(AppTheme.authPrimaryTextColor)
 
                     Spacer(minLength: 40)
                 }
@@ -99,7 +99,7 @@ private extension ForgotPasswordView {
         } else if let message = authManager.passwordResetNotice {
             Label(message, systemImage: "checkmark.circle.fill")
                 .font(.footnote)
-                .foregroundStyle(Constants.AuthPrimaryText)
+                .foregroundStyle(AppTheme.authPrimaryTextColor)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
         }
