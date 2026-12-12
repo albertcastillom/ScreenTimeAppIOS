@@ -25,6 +25,7 @@ struct SessionView: View {
     @State private var selectedDurationMinutes: Int?
     @State private var focusGoal = ""
     @State private var isUpdatingLocalSession = false
+    @FocusState private var isGoalFieldFocused: Bool
     
     var body: some View {
         @Bindable var appBlockingModel = appBlockingModel
@@ -115,6 +116,7 @@ struct SessionView: View {
                         //local block apps button(move later)
                      
                             Button {
+                                isGoalFieldFocused = false
                                 Task {
                                     await toggleLocalFocusSession()
                                 }
@@ -138,6 +140,7 @@ struct SessionView: View {
                         
                         //send request to a friend
                         Button {
+                            isGoalFieldFocused = false
                             Task {
                                 
                                 guard !appBlockingModel.isBlocking else {
@@ -270,10 +273,19 @@ struct SessionView: View {
                 axis: .vertical
             )
             .lineLimit(3...6)
+            .focused($isGoalFieldFocused)
             .padding(12)
             .background(AppTheme.inputBackgroundColor)
-            .foregroundStyle(AppTheme.cardButtonForegroundColor)
+            .foregroundStyle(AppTheme.primaryTextColor)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        isGoalFieldFocused = false
+                    }
+                }
+            }
             .onChange(of: focusGoal) { _, newValue in
                 if newValue.count > maximumGoalLength {
                     focusGoal = String(newValue.prefix(maximumGoalLength))

@@ -12,6 +12,7 @@ struct HomeView: View {
     @Environment(AuthManager.self) private var authManager
     @State private var focusSessionViewModel = FocusRequestsViewModel()
     @Environment(AppBlockingModel.self) private var appBlockingModel
+    @State private var pomodoroTimer = PomodoroTimerModel()
     @State private var activitySelection = FamilyActivitySelection()
     @State private var isPickerPresented = false
     
@@ -56,7 +57,7 @@ struct HomeView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal)
                     }
-                    
+
                     //focus session card
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Start a Focus Session")
@@ -124,6 +125,9 @@ struct HomeView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
                     .padding(.horizontal)
+                    
+                    //Pomodoro Timer View
+                    PomodoroCard(timer: pomodoroTimer)
 
                     Spacer(minLength: 0)
                 }
