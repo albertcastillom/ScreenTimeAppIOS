@@ -11,6 +11,8 @@ import UserNotifications
 final class PushNotificationManager {
     static let shared = PushNotificationManager()
 
+    private static let storedDeviceTokenKey = "notifications.apnsDeviceToken"
+
     private(set) var deviceToken: String?
     private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
     private(set) var registrationError: String?
@@ -25,11 +27,17 @@ final class PushNotificationManager {
 
     private init(service: (any PushTokenServicing)? = nil) {
         self.service = service ?? PushTokenService()
+        self.deviceToken = UserDefaults.standard.string(forKey: Self.storedDeviceTokenKey)
     }
 
     /// Requests visible-notification permission when needed and registers this
     /// installation with APNs. Calling this more than once per launch is safe.
     func registerForPushNotifications() async {
+        guard NotificationPreferences.focusRequestsEnabled else {
+            await unregisterCurrentDevice()
+            return
+        }
+
         if hasStartedRegistration {
             if let deviceToken {
                 await upload(deviceToken)
@@ -71,11 +79,16 @@ final class PushNotificationManager {
     func didRegisterForRemoteNotifications(withDeviceToken data: Data) {
         let token = data.map { String(format: "%02x", $0) }.joined()
         deviceToken = token
+        UserDefaults.standard.set(token, forKey: Self.storedDeviceTokenKey)
         registrationError = nil
         logger.info("Registered with APNs")
 
         Task {
-            await upload(token)
+            if NotificationPreferences.focusRequestsEnabled {
+                await upload(token)
+            } else {
+                await unregisterCurrentDevice()
+            }
         }
     }
 
@@ -85,6 +98,10 @@ final class PushNotificationManager {
     }
 
     func handleNotificationResponse(_ response: UNNotificationResponse) {
+        guard NotificationPreferences.focusRequestsEnabled else {
+            return
+        }
+
         let userInfo = response.notification.request.content.userInfo
 
         guard let rawRequestID = userInfo["request_id"] as? String,
@@ -99,18 +116,39 @@ final class PushNotificationManager {
     /// Removes this installation from the signed-in account before sign-out.
     func unregisterCurrentDevice() async {
         guard let deviceToken else {
+            hasStartedRegistration = false
+            UIApplication.shared.unregisterForRemoteNotifications()
             return
         }
 
         do {
             try await service.deletePushToken(deviceToken)
+            self.deviceToken = nil
+            UserDefaults.standard.removeObject(forKey: Self.storedDeviceTokenKey)
             logger.info("Removed APNs token from the signed-in account")
         } catch {
             logger.error("Could not remove APNs token: \(String(describing: error), privacy: .public)")
         }
+
+        hasStartedRegistration = false
+        UIApplication.shared.unregisterForRemoteNotifications()
+    }
+
+    func setFocusRequestNotificationsEnabled(_ isEnabled: Bool) async {
+        NotificationPreferences.focusRequestsEnabled = isEnabled
+
+        if isEnabled {
+            await registerForPushNotifications()
+        } else {
+            await unregisterCurrentDevice()
+        }
     }
 
     private func upload(_ deviceToken: String) async {
+        guard NotificationPreferences.focusRequestsEnabled else {
+            return
+        }
+
         guard let bundleID = Bundle.main.bundleIdentifier else {
             registrationError = "The app bundle identifier is unavailable."
             return

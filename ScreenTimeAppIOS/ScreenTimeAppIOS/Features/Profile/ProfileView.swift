@@ -11,6 +11,10 @@ struct ProfileView: View {
     @Environment(AuthManager.self) private var authManager
     @State private var viewModel = ProfileViewModel()
     @State private var isShowingDeleteConfirmation = false
+    @AppStorage(NotificationPreferences.focusRequestsKey)
+    private var focusRequestNotificationsEnabled = true
+    @AppStorage(NotificationPreferences.pomodoroTimerKey)
+    private var pomodoroNotificationsEnabled = true
     
     var body: some View {
         ZStack {
@@ -72,21 +76,21 @@ struct ProfileView: View {
                 
                 // Notification card
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Notifications")
+                    Text("Push Notifications")
                         .font(.title2)
                         .fontWeight(.bold)
                         .foregroundStyle(AppTheme.textOnYellowColor)
                     HStack {
-                        Text("Push Notifications")
+                        Text("Focus Requests")
                             .foregroundStyle(AppTheme.textOnYellowColor)
-                        Toggle("", isOn: .constant(true))
+                        Toggle("", isOn: focusRequestNotificationsBinding)
                             .toggleStyle(.switch)
                             .tint(AppTheme.cardButtonBackgroundColor)
                     }
                     HStack {
-                        Text("Friend Requests")
+                        Text("Pomodoro Timer")
                             .foregroundStyle(AppTheme.textOnYellowColor)
-                        Toggle("", isOn: .constant(true))
+                        Toggle("", isOn: pomodoroNotificationsBinding)
                             .toggleStyle(.switch)
                             .tint(AppTheme.cardButtonBackgroundColor)
                     }
@@ -221,6 +225,47 @@ struct ProfileView: View {
             }
            )
         }
+
+    private var focusRequestNotificationsBinding: Binding<Bool> {
+        Binding(
+            get: { focusRequestNotificationsEnabled },
+            set: { isEnabled in
+                focusRequestNotificationsEnabled = isEnabled
+                Task {
+                    await PushNotificationManager.shared
+                        .setFocusRequestNotificationsEnabled(isEnabled)
+                }
+            }
+        )
+    }
+
+    private var pomodoroNotificationsBinding: Binding<Bool> {
+        Binding(
+            get: { pomodoroNotificationsEnabled },
+            set: { isEnabled in
+                pomodoroNotificationsEnabled = isEnabled
+
+                let scheduler = PomodoroNotificationScheduler()
+                guard isEnabled else {
+                    scheduler.cancelAll()
+                    return
+                }
+
+                guard
+                    let timerState = PomodoroStateStore().load(),
+                    let endDate = timerState.phaseEndDate,
+                    endDate > Date()
+                else {
+                    return
+                }
+
+                scheduler.scheduleCompletion(
+                    for: timerState.state,
+                    at: endDate
+                )
+            }
+        )
+    }
 
     private func profileContent(_ profile: Profile) -> some View {
         HStack {

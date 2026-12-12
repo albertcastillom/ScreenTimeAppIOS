@@ -28,6 +28,11 @@ final class PomodoroNotificationScheduler: PomodoroNotificationScheduling {
   }
 
   func scheduleCompletion(for state: PomodoroState, at endDate: Date) {
+    guard NotificationPreferences.pomodoroTimerEnabled else {
+      cancelAll()
+      return
+    }
+
     guard let message = message(for: state) else {
       return
     }
@@ -62,6 +67,18 @@ final class PomodoroNotificationScheduler: PomodoroNotificationScheduling {
       }
 
       do {
+        var settings = await center.notificationSettings()
+        if settings.authorizationStatus == .notDetermined {
+          _ = try await center.requestAuthorization(
+            options: [.alert, .badge, .sound]
+          )
+          settings = await center.notificationSettings()
+        }
+
+        guard Self.canDeliverNotifications(settings.authorizationStatus) else {
+          return
+        }
+
         try await center.add(request)
 
         // Stop can be tapped while the asynchronous add is in flight.
@@ -97,6 +114,19 @@ final class PomodoroNotificationScheduler: PomodoroNotificationScheduling {
       ("Break complete", "Ready for another focus session?")
     case .idle, .focusComplete, .restComplete:
       nil
+    }
+  }
+
+  private static func canDeliverNotifications(
+    _ status: UNAuthorizationStatus
+  ) -> Bool {
+    switch status {
+    case .authorized, .provisional, .ephemeral:
+      true
+    case .denied, .notDetermined:
+      false
+    @unknown default:
+      false
     }
   }
 }

@@ -33,7 +33,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .badge]
+        if notification.request.content.userInfo["request_id"] != nil,
+           !NotificationPreferences.focusRequestsEnabled {
+            return []
+        }
+
+        return [.banner, .sound, .badge]
     }
 
     func userNotificationCenter(
