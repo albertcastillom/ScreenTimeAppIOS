@@ -193,7 +193,7 @@ final class FriendsViewModel {
 
         do {
             _ = try await friendshipService.sendFriendRequest(to: profile.id)
-            searchResults.removeAll { $0.id == profile.id }
+            outgoingPendingFriendIDs.insert(profile.id)
         } catch {
             errorMessage = "Failed to send friend request."
         }
