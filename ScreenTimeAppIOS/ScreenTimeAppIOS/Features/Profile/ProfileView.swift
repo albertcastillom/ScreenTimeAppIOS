@@ -19,28 +19,18 @@ struct ProfileView: View {
     var body: some View {
         ZStack {
             AppTheme.appBackgroundColor.ignoresSafeArea(edges: .all)
-            VStack {
-                HStack {
-                    Text("Profile")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
-                        .foregroundStyle(AppTheme.primaryTextColor)
-                    
-                    Spacer()
-                }
-                .padding(.horizontal)
-                .padding(.top)
+            ScrollView {
+                VStack {
+                    profileCard
                 
-                profileCard
-                
-                //Stats card
-                HStack(spacing: 8) {
-                    statCard(value: "\(viewModel.sessionsCount)", title: "Sessions")
-                    statCard(value: "3d", title: "Streak")
-                    statCard(value: "\(viewModel.friendsCount)", title: "Friends")
-                    statCard(value: "#4", title: "Rank")
-                }
-                .padding(.horizontal)
+                    //Stats card
+                    HStack(spacing: 8) {
+                        statCard(value: "\(viewModel.sessionsCount)", title: "Sessions")
+                        statCard(value: "3d", title: "Streak")
+                        statCard(value: "\(viewModel.friendsCount)", title: "Friends")
+                        statCard(value: "#4", title: "Rank")
+                    }
+                    .padding(.horizontal)
                 
                 // Global Leadership participation card
                 VStack(alignment: .leading, spacing: 12) {
@@ -161,9 +151,13 @@ struct ProfileView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .padding(.horizontal)
                 
-                Spacer()
+                }
+                .padding(.top)
+                .padding(.bottom, 32)
             }
         }
+        .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.large)
         .task {
             await viewModel.loadProfile()
         }
